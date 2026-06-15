@@ -21,14 +21,8 @@ import kotlin.coroutines.CoroutineContext
 fun <T : Any> processorBuilder(body: ProcessorBuilder<T>.() -> Unit): ProcessorBuilder<T> =
     ProcessorBuilder<T>().apply(body)
 
-/**
- * Global method for creation of a processor
- */
 fun <T : Any> processor(body: ProcessorBuilder<T>.() -> Unit): Processor<T> = processorBuilder(body).build()
 
-/**
- * Global method for creation of a handler instance
- */
 fun <T : Any> handler(body: HandlerBuilder<T>.() -> Unit): IProcessorHandler<T> {
     val builder = HandlerBuilder<T>()
     builder.body()
@@ -37,14 +31,15 @@ fun <T : Any> handler(body: HandlerBuilder<T>.() -> Unit): IProcessorHandler<T> 
 
 typealias ProcessorExecutorType<T> = suspend T.(IProcessorEnvironment) -> Unit
 typealias ProcessorMatcherType<T> = T.(IProcessorEnvironment) -> Boolean
-typealias ProcessorExecutorShortType<T> = suspend T.() -> Unit
-typealias ProcessorMatcherShortType<T> = T.() -> Boolean
+typealias ProcessorExecutorSimpleType<T> = suspend T.() -> Unit
+typealias ProcessorMatcherSimpleType<T> = T.() -> Boolean
 typealias ProcessorTimeoutType = () -> Long
 
 typealias SubProcessorJoinerType<T, S> = suspend T.(joining: S, env: IProcessorEnvironment) -> Unit
 typealias SubProcessorSplitterType<T, S> = suspend T.(env: IProcessorEnvironment) -> Sequence<S>
-typealias SubProcessorJoinerShortType<T, S> = suspend T.(joining: S) -> Unit
-typealias SubProcessorSplitterShortType<T, S> = suspend T.() -> Sequence<S>
+typealias SubProcessorJoinerSimpleType<T, S> = suspend T.(joining: S) -> Unit
+typealias SubProcessorSplitterSimpleType<T, S> = suspend T.() -> Sequence<S>
 typealias SubProcessorCoroutineContextType<T> = suspend T.(env: IProcessorEnvironment) -> CoroutineContext
 typealias SubProcessorCoroutineBufferSize<T> = suspend T.(env: IProcessorEnvironment) -> Int
 typealias SubProcessorCoroutineConsumer<T> = suspend T.(env: IProcessorEnvironment) -> Int
+typealias SubProcessorConcurrencyLimit<T> = suspend T.(env: IProcessorEnvironment) -> Int

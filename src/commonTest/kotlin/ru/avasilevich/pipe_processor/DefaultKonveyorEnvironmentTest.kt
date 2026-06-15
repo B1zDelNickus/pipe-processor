@@ -24,6 +24,7 @@ internal class DefaultProcessorEnvironmentTest {
 
     @Test
     fun hasTest() {
+        DefaultProcessorEnvironment.clear()
         DefaultProcessorEnvironment["some"] = 12
         expect(12) {
             DefaultProcessorEnvironment["some"]

@@ -16,7 +16,6 @@
  */
 package ru.avasilevich.pipe_processor
 
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -97,8 +96,6 @@ class ProcessorTest {
     }
 
     @Test
-    @Ignore
-    // Test is ignored since SubProcessorBuilder::on is not working
     fun `subProcessorTest use on`() {
         val myContext = MyContext(id = "1", value = 1, list = mutableListOf(12L, 13L, 14L))
         val processor = processor<MyContext> {

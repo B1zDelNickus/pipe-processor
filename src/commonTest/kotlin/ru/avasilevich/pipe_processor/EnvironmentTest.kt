@@ -27,7 +27,7 @@ class EnvironmentTest {
     private val env = MyEnvironment(strVar = "myStr", intVar = 153, longVar = -999654L)
 
     @Test
-    fun createEnvoronment() {
+    fun createEnvironment() {
         assertTrue(env.has("strVar"))
     }
 

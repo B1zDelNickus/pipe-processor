@@ -74,6 +74,7 @@ kotlin {
                 implementation("org.junit.jupiter:junit-jupiter-api:$junit5Version")
                 implementation("org.junit.jupiter:junit-jupiter-params:$junit5Version")
                 implementation("org.junit.jupiter:junit-jupiter-engine:$junit5Version")
+                implementation("com.google.code.gson:gson:2.13.1")
             }
         }
 

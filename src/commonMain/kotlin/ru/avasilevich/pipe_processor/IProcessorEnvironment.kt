@@ -42,21 +42,33 @@ interface IProcessorEnvironment {
 }
 
 inline fun <reified T : Any> IProcessorEnvironment.get(name: String): T = get(name, T::class)
+
+/**
+ * Returns the value or [default] if retrieval fails for any reason
+ * (key not found, type mismatch, etc.)
+ */
 inline fun <reified T : Any> IProcessorEnvironment.get(name: String, default: T): T = try {
     get(name, T::class)
 } catch (e: Exception) {
     default
 }
 
+/**
+ * Returns the value or invokes [default] if retrieval fails for any reason
+ * (key not found, type mismatch, etc.)
+ */
 inline fun <reified T : Any> IProcessorEnvironment.get(name: String, default: () -> T): T = try {
     get(name, T::class)
 } catch (e: Exception) {
     default()
 }
 
+/**
+ * Returns the value or null if retrieval fails for any reason
+ * (key not found, type mismatch, etc.)
+ */
 inline fun <reified T : Any> IProcessorEnvironment.getOrNull(name: String): T? = try {
     get(name, T::class)
 } catch (e: Exception) {
     null
 }
-

@@ -27,6 +27,7 @@ class SubProcessorBuilder<T : Any, S : Any> : ru.avasilevich.pipe_processor.Base
     private var contexter: SubProcessorCoroutineContextType<T> = { EmptyCoroutineContext }
     private var bufferSizer: SubProcessorCoroutineBufferSize<T> = { 1 }
     private var consumer: SubProcessorCoroutineConsumer<T> = { 1 }
+    private var concurrencyLimiter: SubProcessorConcurrencyLimit<T> = { 0 }
     private var handlers: MutableList<IProcessorHandler<S>> = mutableListOf()
 
     override fun build(): SubProcessorWrapper<T, S> = SubProcessorWrapper(
@@ -36,7 +37,8 @@ class SubProcessorBuilder<T : Any, S : Any> : ru.avasilevich.pipe_processor.Base
         joiner = joiner,
         bufferSizer = bufferSizer,
         contexter = contexter,
-        consumer = consumer
+        consumer = consumer,
+        concurrencyLimiter = concurrencyLimiter
     )
 
     fun bufferSize(block: SubProcessorCoroutineBufferSize<T>) {
@@ -51,7 +53,15 @@ class SubProcessorBuilder<T : Any, S : Any> : ru.avasilevich.pipe_processor.Base
         consumer = block
     }
 
-    fun split(block: SubProcessorSplitterShortType<T, S>) {
+    fun concurrencyLimit(block: SubProcessorConcurrencyLimit<T>) {
+        concurrencyLimiter = block
+    }
+
+    fun dispatcher(block: SubProcessorCoroutineContextType<T>) {
+        contexter = block
+    }
+
+    fun split(block: SubProcessorSplitterSimpleType<T, S>) {
         splitEnv { env ->
             block()
         }
@@ -61,7 +71,7 @@ class SubProcessorBuilder<T : Any, S : Any> : ru.avasilevich.pipe_processor.Base
         splitter = block
     }
 
-    fun join(block: SubProcessorJoinerShortType<T, S>) {
+    fun join(block: SubProcessorJoinerSimpleType<T, S>) {
         joinEnv { joining, env ->
             block(joining)
         }

@@ -20,11 +20,21 @@ package ru.avasilevich.pipe_processor
 open class ProcessorBuilder<T : Any> : ru.avasilevich.pipe_processor.BaseBuilder<T>(), IProcessorBuilder<T> {
 
     private val handlers: MutableList<IProcessorHandler<T>> = mutableListOf()
+    private var parallel: Boolean = false
 
-    override fun build(): Processor<T> = Processor(matcher = matcher, handlers = handlers, timeout = timeout)
+    override fun build(): Processor<T> = Processor(
+        matcher = matcher,
+        handlers = handlers,
+        timeout = timeout,
+        parallelExecution = parallel
+    )
 
     override fun add(handler: IProcessorHandler<T>) {
         handlers.add(handler)
+    }
+
+    fun parallelExecution() {
+        parallel = true
     }
 
 }

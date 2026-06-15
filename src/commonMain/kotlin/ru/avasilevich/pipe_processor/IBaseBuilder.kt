@@ -20,7 +20,7 @@ interface IBaseBuilder<T : Any> {
     /**
      * With this methods one can set the lambda for matcher [[IProcessorHandler.match]] to the handler
      */
-    fun on(block: ProcessorMatcherShortType<T>) {
+    fun on(block: ProcessorMatcherSimpleType<T>) {
         onEnv { block() }
     }
 

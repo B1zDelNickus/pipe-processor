@@ -3,7 +3,7 @@ package ru.avasilevich.pipe_processor
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
-class JvmParallelKoveyor {
+class JvmParallelProcessor {
     @Test
     fun parallelSubProcessorTest() {
         val myContext = MyContext(id = "1", value = 1, list = mutableListOf(12L, 13L, 14L, 15L, 16L))
@@ -44,16 +44,12 @@ class JvmParallelKoveyor {
 
     internal data class MyContext(
         var id: String = "",
-        @Volatile
         var value: Int = 0,
         var list: MutableList<Long> = mutableListOf()
     )
 
     internal data class MySubContext(
         var subId: String = "",
-        @Volatile
         var subValue: Long = 0
     )
-
-
 }

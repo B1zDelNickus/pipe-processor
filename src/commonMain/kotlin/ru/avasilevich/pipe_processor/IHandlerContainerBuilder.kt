@@ -24,7 +24,7 @@ interface IHandlerContainerBuilder<T : Any> {
             execEnv(handler)
         })
 
-    fun add(handler: ProcessorExecutorShortType<T>) =
+    fun add(handler: ProcessorExecutorSimpleType<T>) =
         add(HandlerBuilder<T>().apply {
             exec(handler)
         })
@@ -43,7 +43,7 @@ interface IHandlerContainerBuilder<T : Any> {
     operator fun IProcessorExecutor<T>.unaryPlus() =
         this@IHandlerContainerBuilder.add(this)
 
-    fun exec(block: ProcessorExecutorShortType<T>) {
+    fun exec(block: ProcessorExecutorSimpleType<T>) {
         add(block)
     }
 

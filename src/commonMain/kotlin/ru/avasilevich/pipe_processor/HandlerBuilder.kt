@@ -26,18 +26,6 @@ open class HandlerBuilder<T : Any> : ru.avasilevich.pipe_processor.BaseBuilder<T
 
     private var executor: ProcessorExecutorType<T> = { }
 
-    /**
-     * With this methods one can set the lambda for matcher [[IProcessorHandler.match]] having access to
-     * [[IProcessorEnvironment]] through lambda parameter to the handler
-     */
-    override fun onEnv(block: ProcessorMatcherType<T>) {
-        matcher = block
-    }
-
-    /**
-     * With this methods one can set the lambda for executor [[IProcessorHandler.exec]] having access to
-     * [[IProcessorEnvironment]] through lambda parameter to the handler
-     */
     override fun execEnv(block: ProcessorExecutorType<T>) {
         executor = block
     }

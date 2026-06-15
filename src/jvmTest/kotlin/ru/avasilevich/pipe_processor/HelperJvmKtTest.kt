@@ -16,12 +16,24 @@
  */
 package ru.avasilevich.pipe_processor
 
+import kotlinx.coroutines.delay
 import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 
 internal class HelperJvmKtTest {
 
     @Test
     fun runMultiplatformBlockingTest() {
-        runMultiplatformBlocking { println("OK") }
+        val result = runMultiplatformBlocking { 42 }
+        assertEquals(42, result)
+    }
+
+    @Test
+    fun runMultiplatformBlockingSuspendTest() {
+        val result = runMultiplatformBlocking {
+            delay(1)
+            "hello"
+        }
+        assertEquals("hello", result)
     }
 }

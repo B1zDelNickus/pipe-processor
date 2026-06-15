@@ -21,7 +21,7 @@ interface IHandlerBuilder<T : Any> : IBaseBuilder<T> {
     /**
      * With this methods one can set the lambda for executor [[IProcessorHandler.exec]] to the handler
      */
-    fun exec(block: ProcessorExecutorShortType<T>) {
+    fun exec(block: ProcessorExecutorSimpleType<T>) {
         execEnv {
             block()
         }

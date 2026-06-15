@@ -16,23 +16,23 @@
  */
 package ru.avasilevich.pipe_processor
 
-import kotlinx.coroutines.channels.consumeEach
-import kotlinx.coroutines.channels.produce
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.EmptyCoroutineContext
 
-/**
- * SubProcessor class that includes all workflow of the pipe line
- */
 class SubProcessorWrapper<T : Any, S : Any>(
     private val matcher: ProcessorMatcherType<T> = { true },
-    private val handlers: Collection<IProcessorHandler<S>> = mutableListOf(),
+    private val handlers: List<IProcessorHandler<S>> = listOf(),
     private val splitter: SubProcessorSplitterType<T, S> = { sequence { } },
     private val joiner: SubProcessorJoinerType<T, S> = { _: S, _: IProcessorEnvironment -> },
     private val bufferSizer: SubProcessorCoroutineBufferSize<T> = { 0 },
-    private val contexter: SubProcessorCoroutineContextType<T> = { EmptyCoroutineContext },
-    private val consumer: SubProcessorCoroutineConsumer<T> = { 1 }
+    private val contexter: SubProcessorCoroutineContextType<T> = { kotlin.coroutines.EmptyCoroutineContext },
+    private val consumer: SubProcessorCoroutineConsumer<T> = { 1 },
+    private val concurrencyLimiter: SubProcessorConcurrencyLimit<T> = { 0 }
 ) : IProcessorHandler<T> {
 
     override fun match(context: T, env: IProcessorEnvironment): Boolean = context.matcher(env)
@@ -41,35 +41,100 @@ class SubProcessorWrapper<T : Any, S : Any>(
         val crContext = context.contexter(env)
         val consumers = context.consumer(env)
         val bSize = context.bufferSizer(env)
+        val concLimit = context.concurrencyLimiter(env)
+
         withContext(crContext) {
-
             if (bSize < 0) {
-                context
-                    .splitter(env)
-                    .forEach { s ->
-                        handlers.forEach { handler -> if (handler.match(s, env)) handler.exec(s, env) }
-                        context.joiner(s, env)
-                    }
+                execSequential(context, env, concLimit)
             } else {
-                val src = produce(capacity = bSize) {
-                    context.splitter(env).forEach { subContext -> send(subContext) }
-                }
+                execParallel(context, env, bSize, consumers, concLimit)
+            }
+        }
+    }
 
-                val handlers = produce(capacity = bSize) {
-                    for (context in src) {
-                        handlers.forEach { handler -> if (handler.match(context, env)) handler.exec(context, env) }
-                        send(context)
+    private suspend fun execSequential(
+        context: T,
+        env: IProcessorEnvironment,
+        concLimit: Int
+    ) {
+        if (concLimit > 0) {
+            val semaphore = Semaphore(concLimit)
+            context.splitter(env).forEach { s ->
+                semaphore.withPermit {
+                    execHandlersAndJoin(context, s, env)
+                }
+            }
+        } else {
+            context.splitter(env).forEach { s ->
+                execHandlersAndJoin(context, s, env)
+            }
+        }
+    }
+
+    private suspend fun execParallel(
+        context: T,
+        env: IProcessorEnvironment,
+        bSize: Int,
+        consumers: Int,
+        concLimit: Int
+    ) {
+        val channel = Channel<S>(capacity = bSize)
+        val semaphore = if (concLimit > 0) Semaphore(concLimit) else null
+
+        coroutineScope {
+            launch {
+                try {
+                    context.splitter(env).forEach { channel.send(it) }
+                } catch (e: CancellationException) {
+                    throw e
+                } finally {
+                    channel.close()
+                }
+            }
+
+            if (consumers > 1) {
+                repeat(consumers) {
+                    launch {
+                        for (item in channel) {
+                            if (semaphore != null) {
+                                semaphore.withPermit {
+                                    execHandlersAndJoin(context, item, env)
+                                }
+                            } else {
+                                execHandlersAndJoin(context, item, env)
+                            }
+                        }
                     }
                 }
-                if (consumers > 1) {
-                    repeat(consumers) {
-                        launch { handlers.consumeEach { context.joiner(it, env) } }
+            } else {
+                for (item in channel) {
+                    if (semaphore != null) {
+                        semaphore.withPermit {
+                            execHandlersAndJoin(context, item, env)
+                        }
+                    } else {
+                        execHandlersAndJoin(context, item, env)
                     }
-                } else {
-                    handlers.consumeEach { context.joiner(it, env) }
                 }
             }
         }
     }
-}
 
+    private suspend fun execHandlersAndJoin(context: T, item: S, env: IProcessorEnvironment) {
+        for (handler in handlers) {
+            if (handler.match(item, env)) {
+                try {
+                    handler.exec(item, env)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    throw HandlerExecutionException(
+                        "Handler ${handler::class.simpleName} failed",
+                        e
+                    )
+                }
+            }
+        }
+        context.joiner(item, env)
+    }
+}

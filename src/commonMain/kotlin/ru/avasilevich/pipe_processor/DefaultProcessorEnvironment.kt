@@ -23,17 +23,26 @@ object DefaultProcessorEnvironment : IProcessorEnvironment {
 
     private val map = mutableMapOf<String, Pair<KClass<*>, Any>>()
 
+    @Synchronized
     override fun has(name: String): Boolean = map.contains(name)
 
-    override fun has(name: String, klazz: KClass<*>): Boolean = map[name]?.first == klazz ?: false
+    @Synchronized
+    override fun has(name: String, klazz: KClass<*>): Boolean = map[name]?.first == klazz
 
+    @Synchronized
     override fun <T> get(name: String, klazz: KClass<*>): T = map[name]
         ?.let {
             if (it.first == klazz) it.second as T else null
         } ?: throw NotFoundEnvElementException(name)
 
+    @Synchronized
     fun setWithClass(name: String, klazz: KClass<*>, value: Any) {
         map[name] = klazz to value
+    }
+
+    @Synchronized
+    fun clear() {
+        map.clear()
     }
 
     inline operator fun <reified T : Any> get(name: String): T = (this as IProcessorEnvironment).get(name)
