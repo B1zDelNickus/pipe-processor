@@ -8,6 +8,3 @@ pluginManagement {
     }
 }
 rootProject.name = "pipe-processor"
-
-
-enableFeaturePreview("GRADLE_METADATA")
